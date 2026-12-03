@@ -2743,3 +2743,107 @@ The architectural objective is simple:
 > **Give agents broad usefulness without giving model output unchecked authority.**
 
 The Connector Gateway is the infrastructure boundary that turns arbitrary integrations into governed, observable, versioned and operationally manageable capabilities.
+
+## Meta / Facebook engineering — repository-specific visual gallery
+
+**Meta provider runtime gateway for Muse-style agents.** Reuse existing protocol-neutral tool registry, REST/MCP/GraphQL/CLI adapters, policy, schema validation, approvals, idempotency, retries and observability. Meta Graph API is an HTTP API and does not automatically imply a GraphQL connector.
+
+Independent proposed adaptations; no live Meta integration, official affiliation, internal architecture or measured outcomes claimed. Validate API version, app review, permissions and platform terms before implementing.
+
+### 01. Meta capability gateway topology
+
+![Connector-Gateway: Meta capability gateway topology](docs/graphics/meta-facebook/01-meta-capability-gateway-topology.svg)
+
+**Concept and step-by-step workflow:** Discover approved capability by ID, validate request against manifest, authorize and dispatch through REST transport. Capture bounded response and trace.
+
+**Diagram reading guide:** Muse-style agent → Tool catalog; Tool catalog → Policy enforcement; Policy enforcement → REST adapter; REST adapter → Meta API host; Policy enforcement → Audit trace. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse existing gateway registry and REST adapter; add reviewed Meta provider definitions and explicit scope/account constraints.
+
+**Expected outputs, failure handling and validation:** No arbitrary model-generated URL, token exposure or assumed private Muse API.
+
+### 02. Provider-scoped tool discovery
+
+![Connector-Gateway: Provider-scoped tool discovery](docs/graphics/meta-facebook/02-provider-scoped-tool-discovery.svg)
+
+**Concept and step-by-step workflow:** Filter catalog before exposing tool schemas; selected capability must still be authorized again at invocation with exact account and fields.
+
+**Diagram reading guide:** Authenticated agent → Tenant scope → Allowed capability list → Typed schemas → Selected tool. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse tool registry and RBAC/ABAC controls; create explicit Ads Insights read and catalog read definitions.
+
+**Expected outputs, failure handling and validation:** Cross-tenant discovery and execution both denied; discovery does not grant permission.
+
+### 03. Meta report invocation lifecycle
+
+![Connector-Gateway: Meta report invocation lifecycle](docs/graphics/meta-facebook/03-meta-report-invocation-lifecycle.svg)
+
+**Concept and step-by-step workflow:** Check schema and least privilege, inject provider credential outside model context, call allowlisted endpoint, paginate within budget and return source metadata.
+
+**Diagram reading guide:** Tool invocation → Validate account and fields → Policy decision → REST request → Normalize bounded result. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse REST adapter and schema validation; add provider-specific rate-limit and report contract mapping.
+
+**Expected outputs, failure handling and validation:** Reject invalid scope, incompatible field list and oversized output; no live write.
+
+### 04. Read versus mutation isolation
+
+![Connector-Gateway: Read versus mutation isolation](docs/graphics/meta-facebook/04-read-versus-mutation-isolation.svg)
+
+**Concept and step-by-step workflow:** Classify external effects before dispatch. A draft remains local; actual send would require separate registered capability, exact recipient and approval.
+
+**Diagram reading guide:** Typed invocation → Allowed report read; Typed invocation → Draft message proposal; Draft message proposal → Bound approval for future send. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse risk policy and approval flow; explicitly mark Meta writes disabled in baseline and add effect-aware classification.
+
+**Expected outputs, failure handling and validation:** No send because model calls a read tool with different parameters; schema/effect mismatch denied.
+
+### 05. Ambiguous provider outcome
+
+![Connector-Gateway: Ambiguous provider outcome](docs/graphics/meta-facebook/05-ambiguous-provider-outcome.svg)
+
+**Concept and step-by-step workflow:** Persist invocation and idempotency key; for uncertain writes, do not blindly retry. Reconcile status or escalate, recording failure explicitly.
+
+**Diagram reading guide:** Request recorded → Provider timeout → Effect unknown → Reconcile provider status → Continue or escalate. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse idempotency and timeout machinery; add provider message ID/status reconciliation as proposed extension.
+
+**Expected outputs, failure handling and validation:** Read retry bounded; ambiguous send does not trigger duplicate message.
+
+### 06. Gateway credential and egress graph
+
+![Connector-Gateway: Gateway credential and egress graph](docs/graphics/meta-facebook/06-gateway-credential-and-egress-graph.svg)
+
+**Concept and step-by-step workflow:** Resolve credential for specific account and capability, validate host/egress, redact logs, check current grant and revoke on policy change.
+
+**Diagram reading guide:** Tenant credential broker → Scoped access token; Scoped access token → Allowlisted host; Allowlisted host → DNS and egress check; Tenant credential broker → Redacted audit; Revocation → Scoped access token. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse existing secret management/SSRF controls; add provider account-to-credential mapping and no raw token in agent context.
+
+**Expected outputs, failure handling and validation:** Test forged host, revoked token and cross-tenant credential lookup.
+
+### 07. Meta integration failure matrix
+
+![Connector-Gateway: Meta integration failure matrix](docs/graphics/meta-facebook/07-meta-integration-failure-matrix.svg)
+
+**Concept and step-by-step workflow:** Classify failure by retry safety and evidence completeness; use bounded backoff and circuit/bulkhead concepts, never silently fill missing data.
+
+**Diagram reading guide:** Independent dimensions: Rate limit; Expired credential; Schema drift; Partial report; Provider timeout; Policy denial. No measured values are implied.
+
+**How to adapt the current repository:** Extend gateway failure handling with provider-specific error mapping; preserve typed results for workflow compiler.
+
+**Expected outputs, failure handling and validation:** Partial report remains partial; no fabricated successful tool response.
+
+### 08. Gateway validation plan
+
+![Connector-Gateway: Gateway validation plan](docs/graphics/meta-facebook/08-gateway-validation-plan.svg)
+
+**Concept and step-by-step workflow:** Use mocked Meta responses and adversarial tool requests to verify policy before external dispatch, trace completeness and no secret leakage.
+
+**Diagram reading guide:** Independent dimensions: Manifest validation; Account isolation; SSRF refusal; Schema conformance; Idempotent replay; Audit redaction. No measured values are implied.
+
+**How to adapt the current repository:** Extend existing tests across REST and MCP-facing schemas; real provider tests only after approved app setup.
+
+**Expected outputs, failure handling and validation:** No live Meta connector or performance certification claimed.
+
+Official references: [Meta developer docs](https://developers.facebook.com/docs/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview).
