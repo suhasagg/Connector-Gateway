@@ -2847,3 +2847,83 @@ Independent proposed adaptations; no live Meta integration, official affiliation
 **Expected outputs, failure handling and validation:** No live Meta connector or performance certification claimed.
 
 Official references: [Meta developer docs](https://developers.facebook.com/docs/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview).
+
+## Microsoft / Azure engineering — repository-specific visual gallery
+
+**Microsoft provider execution across heterogeneous transports.** Reuse existing stable tool catalog, REST/MCP/GraphQL/CLI adapters, policy, schema validation, approvals and idempotency. Microsoft Graph is HTTP-based; Graph naming does not imply GraphQL.
+
+Independent proposed adaptations; no claim of live Microsoft integration, internal architecture, certification or measured results.
+
+### 01. Microsoft capability invocation
+
+![Connector-Gateway: Microsoft capability invocation](docs/graphics/microsoft-azure/01-microsoft-capability-invocation.svg)
+
+**Concept and step-by-step workflow:** Resolve registered tool, validate typed input and effective identity, select proper transport and capture bounded result with provenance.
+
+**Diagram reading guide:** Agent intent → Registry capability ID; Registry capability ID → Schema and policy; Schema and policy → Transport selection; Transport selection → Typed result. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse gateway registry and REST/MCP adapters; register reviewed Graph and Toolbox manifests separately from CLI tools.
+
+**Expected outputs, failure handling and validation:** Unsupported transport or unknown endpoint denied; model cannot provide arbitrary URL.
+
+### 02. Graph read request binding
+
+![Connector-Gateway: Graph read request binding](docs/graphics/microsoft-azure/02-graph-read-request-binding.svg)
+
+**Concept and step-by-step workflow:** Resolve approved resource and allowlisted fields, inject scoped credential outside model, paginate within deadline and normalize source metadata.
+
+**Diagram reading guide:** Scoped request → Resource path; Resource path → Validate query fields; Validate query fields → Entra token broker; Entra token broker → Bounded response. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Extend REST connector with Graph-specific paging and throttling behavior; use correct delegated/app permission mode.
+
+**Expected outputs, failure handling and validation:** Test wrong tenant and unsupported fields; redact token and mark incomplete pages.
+
+### 03. Work IQ MCP schema dispatch
+
+![Connector-Gateway: Work IQ MCP schema dispatch](docs/graphics/microsoft-azure/03-work-iq-mcp-schema-dispatch.svg)
+
+**Concept and step-by-step workflow:** Resolve supported operation and resource, inspect schema, validate effect and scope before call. Tool discovery is not authority.
+
+**Diagram reading guide:** Work IQ tool → Resource path; Resource path → Runtime schema; Runtime schema → Gateway policy; Gateway policy → Invocation. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse MCP adapter and tool catalog; register approved Work IQ endpoint and tenant policy constraints.
+
+**Expected outputs, failure handling and validation:** Reject unsupported resource and schema mismatch; no direct private M365 data access.
+
+### 04. CLI sandbox separation
+
+![Connector-Gateway: CLI sandbox separation](docs/graphics/microsoft-azure/04-cli-sandbox-separation.svg)
+
+**Concept and step-by-step workflow:** Run only allowlisted CLI command with typed arguments in isolated worker, enforce resource/egress limits and capture bounded output.
+
+**Diagram reading guide:** Approved task → CLI manifest; CLI manifest → Isolated worker; Isolated worker → Bounded stdout; Bounded stdout → Audit result. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse CLI sandboxing contract; use approved Azure-hosted worker only after verifying isolation; no shell expansion from retrieved content.
+
+**Expected outputs, failure handling and validation:** Test malicious argument, timeout and forbidden egress; no credential in stdout.
+
+### 05. Provider failure and recovery
+
+![Connector-Gateway: Provider failure and recovery](docs/graphics/microsoft-azure/05-provider-failure-and-recovery.svg)
+
+**Concept and step-by-step workflow:** Classify transient read failure versus uncertain external effect. Retry only safe read within budget; reconcile effect before any retry.
+
+**Diagram reading guide:** Request ledger → Rate limit or timeout; Rate limit or timeout → Safe read retry; Rate limit or timeout → Effect reconciliation; Safe read retry → Terminal outcome; Effect reconciliation → Terminal outcome. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse retries, idempotency and circuit/bulkhead design; implement Graph provider-specific Retry-After and correlation where supported.
+
+**Expected outputs, failure handling and validation:** No duplicate email or write; exhausted retry produces explicit failure.
+
+### 06. Gateway telemetry and tests
+
+![Connector-Gateway: Gateway telemetry and tests](docs/graphics/microsoft-azure/06-gateway-telemetry-and-tests.svg)
+
+**Concept and step-by-step workflow:** Use fixture Graph/MCP responses to validate routing, scope, error semantics, and audit without credentials; correlate invocation trace IDs.
+
+**Diagram reading guide:** Mock Microsoft tools → Schema tests; Mock Microsoft tools → Policy tests; Mock Microsoft tools → Retry and redaction; Schema tests → Release report; Policy tests → Release report; Retry and redaction → Release report. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Extend tests and observability with Azure Monitor export as optional; preserve existing Meta gallery and adapters.
+
+**Expected outputs, failure handling and validation:** No live Microsoft provider test or measured throughput claim.
+
+References: [Foundry Toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/tool-catalog) · [Work IQ MCP](https://learn.microsoft.com/microsoft-365/copilot/extensibility/work-iq/mcp/overview) · [Microsoft Graph](https://learn.microsoft.com/en-us/graph/overview).
